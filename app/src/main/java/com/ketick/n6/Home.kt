@@ -514,15 +514,15 @@ private fun EditBar(onDone: () -> Unit, onWidgets: () -> Unit, onSettings: () ->
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Pill("+ WIDGET", onWidgets)
-        Pill("TETAPAN", onSettings)
+        Pill("+ WIDGET", onClick = onWidgets)
+        Pill("TETAPAN", onClick = onSettings)
         Spacer(Modifier.weight(1f))
-        Pill("SELESAI", onDone, filled = true)
+        Pill("SELESAI", filled = true, onClick = onDone)
     }
 }
 
 @Composable
-fun Pill(text: String, onClick: () -> Unit, filled: Boolean = false) {
+fun Pill(text: String, filled: Boolean = false, onClick: () -> Unit) {
     val shape = RoundedCornerShape(50)
     val m = Modifier.clip(shape)
     Text(
@@ -560,7 +560,7 @@ private fun SelectionBar(page: Int, onConfigWorld: (Cell) -> Unit, goPage: (Int)
             }
             if (single?.type == CellType.WIDGET && single.widget!!.sizes.size > 1) {
                 Pill("SAIZ") {
-                    val sizes = single.widget.sizes
+                    val sizes = single.widget!!.sizes
                     val i = sizes.indexOf(single.w to single.h)
                     val (nw, nh) = sizes[(i + 1) % sizes.size]
                     if (Store.fits(single.page, single.x, single.y, nw, nh, setOf(single.id))) {
@@ -585,7 +585,7 @@ private fun SelectionBar(page: Int, onConfigWorld: (Cell) -> Unit, goPage: (Int)
             }
             if (single?.type == CellType.APP && single.app != null && single.app !in Store.dock && Store.dock.size < Store.MAX_DOCK) {
                 Pill("KE DOCK") {
-                    Store.dock.add(single.app)
+                    Store.dock.add(single.app!!)
                     Store.remove(listOf(single.id))
                     HomeState.selected.clear()
                 }
